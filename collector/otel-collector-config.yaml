@@ -1,0 +1,28 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+exporters:
+  # O Collector 0.167.0 avisou que o processor batch é deprecated.
+  # O batching foi movido para o exporter debug; o Prometheus exporter é
+  # pull-based e permanece sem processor de batch.
+  debug:
+    verbosity: basic
+    sending_queue:
+      enabled: true
+      batch:
+        flush_timeout: 200ms
+        max_size: 0
+  prometheus:
+    endpoint: 0.0.0.0:8889
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [debug]
+    metrics:
+      receivers: [otlp]
+      exporters: [prometheus, debug]
